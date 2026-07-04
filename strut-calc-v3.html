@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Axial Capacity — Round Strut · BS5950 / AISC 360 / Eurocode 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1e34; --bg-deep:#081627; --panel:#15304f; --panel-2:#1b3a5f;
+    --line:#7fb3d5; --line-dim:rgba(143,197,232,0.22);
+    --paper:#f2ede0; --paper-2:#e9e2cf; --ink:#1c1a15; --ink-soft:#514c3f;
+    --amber:#e0a83e; --amber-deep:#b9822a; --green:#5c9c6d; --red:#b5533f;
+    --display:'Oswald', sans-serif; --mono:'JetBrains Mono', monospace; --body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--line-dim) 1px, transparent 1px) 0 0/38px 38px,
+      linear-gradient(90deg, var(--line-dim) 1px, transparent 1px) 0 0/38px 38px,
+      radial-gradient(ellipse at 20% -10%, #163657 0%, var(--bg) 55%, var(--bg-deep) 100%);
+    background-color:var(--bg); color:var(--paper); font-family:var(--body);
+    min-height:100vh; padding:28px 18px 40px;
+  }
+  @media(prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important;} }
+  .sheet{max-width:1240px;margin:0 auto;}
+  .print-only{display:none;}
+
+  /* ---------- Title block ---------- */
+  .titleblock{border:1px solid var(--line-dim);background:linear-gradient(180deg,var(--panel-2),var(--panel));border-radius:2px;padding:18px 24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;position:relative;}
+  .titleblock::before{content:"";position:absolute;inset:6px;border:1px solid var(--line-dim);pointer-events:none;}
+  .tb-left .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--line);text-transform:uppercase;margin:0 0 6px;}
+  .tb-left h1{font-family:var(--display);font-weight:600;font-size:clamp(19px,3.2vw,28px);letter-spacing:.01em;margin:0;color:var(--paper);}
+  .tb-left h1 span{color:var(--amber);}
+  .tb-right{font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--line);text-align:right;}
+  .tb-right b{color:var(--paper);font-weight:600;}
+  .pdf-btn{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.05em;background:var(--amber);color:var(--bg-deep);border:none;border-radius:2px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .12s, background .15s;margin-top:8px;}
+  .pdf-btn:hover{background:#eeb956;transform:translateY(-1px);}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:350px 1fr;gap:16px;margin-top:16px;}
+  @media(max-width:900px){ .layout{grid-template-columns:1fr;} }
+
+  /* ---------- Input card ---------- */
+  .input-card{background:linear-gradient(180deg,var(--paper),var(--paper-2));color:var(--ink);border-radius:3px;padding:20px;box-shadow:0 12px 30px rgba(0,0,0,0.35);height:fit-content;}
+  .input-card h2{font-family:var(--display);font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px;color:var(--ink);border-bottom:1px solid #c9c0a4;padding-bottom:8px;}
+  .field{margin-bottom:14px;}
+  .field label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:var(--ink-soft);margin-bottom:5px;text-transform:uppercase;}
+  .field label .unit{color:var(--amber-deep);font-weight:600;}
+  .field input[type=number], .field select{width:100%;font-family:var(--mono);font-size:16px;font-weight:600;color:var(--ink);background:#fffdf7;border:1px solid #c9c0a4;border-radius:2px;padding:9px 10px;outline:none;transition:border-color .15s, box-shadow .15s;}
+  .field input[type=number]:focus, .field select:focus{border-color:var(--amber-deep);box-shadow:0 0 0 3px rgba(224,168,62,0.25);}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .hint{font-size:11px;color:var(--ink-soft);margin-top:4px;font-style:italic;}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+  .seg button{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.03em;padding:9px 6px;border-radius:2px;border:1px solid #c9c0a4;background:#fffdf7;color:var(--ink-soft);cursor:pointer;transition:all .15s;}
+  .seg button.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  .code-panel{display:none;border-top:1px solid #c9c0a4;padding-top:14px;margin-top:6px;}
+  .code-panel.active{display:block;}
+  .code-panel .cp-title{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--amber-deep);font-weight:700;margin-bottom:10px;}
+  .fos-box{margin-top:10px;background:rgba(224,168,62,0.12);border:1px solid #d8c79a;border-radius:3px;padding:10px 12px;}
+  .fos-box .fos-ref{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.6;margin-top:6px;}
+  .fos-box .fos-ref b{color:var(--ink);}
+  .fos-box input{margin-top:5px;width:100%;font-family:var(--mono);font-size:16px;font-weight:600;color:var(--ink);background:#fffdf7;border:1px solid #c9c0a4;border-radius:2px;padding:9px 10px;}
+
+  .diagram{margin-top:18px;padding-top:16px;border-top:1px solid #c9c0a4;}
+  .diagram svg{width:100%;height:auto;display:block;}
+  .diagram-caption{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);text-align:center;margin-top:6px;letter-spacing:.04em;}
+
+  /* ---------- Tabs ---------- */
+  .tabbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+  .tabbtn{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.04em;background:var(--panel-2);color:var(--line);border:1px solid var(--line-dim);border-radius:3px;padding:9px 14px;cursor:pointer;transition:all .15s;}
+  .tabbtn:hover{color:var(--paper);}
+  .tabbtn.active{background:var(--amber);color:var(--bg-deep);border-color:var(--amber);}
+  .tabpanel{display:none;}
+  .tabpanel.active{display:block;}
+
+  /* ---------- Calc sheet ---------- */
+  .calc-sheet{display:flex;flex-direction:column;gap:12px;}
+  .card{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line-dim);border-radius:3px;padding:16px 20px;}
+  .card h3{font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+  .card h3 .num{font-family:var(--mono);font-size:11px;background:var(--amber);color:var(--bg-deep);border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line-dim);font-size:13.5px;}
+  .row:last-child{border-bottom:none;}
+  .row .lbl{color:#cfe0ee;font-family:var(--body);}
+  .row .formula{font-family:var(--mono);font-size:12px;color:var(--line);}
+  .row .val{font-family:var(--mono);font-weight:600;color:var(--paper);white-space:nowrap;}
+  .row .val .u{color:var(--line);font-weight:500;margin-left:3px;}
+  .row.highlight .val{color:#8fd3e8;}
+
+  .note{font-family:var(--mono);font-size:11.5px;color:var(--line);background:rgba(127,179,213,0.08);border-left:2px solid var(--line);padding:8px 10px;margin-top:10px;border-radius:0 2px 2px 0;}
+  .note.warn{color:var(--amber);border-left-color:var(--amber);background:rgba(224,168,62,0.08);}
+  .note.bad{color:#e3947f;border-left-color:var(--red);background:rgba(181,83,63,0.1);}
+
+  /* ---------- Gauge ---------- */
+  .gauge-wrap{position:relative;}
+  .gauge-track{position:relative;height:34px;border-radius:3px;overflow:hidden;border:1px solid var(--line-dim);}
+  .gauge-zone-ok{position:absolute;top:0;left:0;bottom:0;background:linear-gradient(90deg,#3f7a51,#5c9c6d);}
+  .gauge-zone-buckle{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#c98f3a,#b5533f);}
+  .gauge-threshold{position:absolute;top:0;bottom:0;width:2px;background:var(--paper);}
+  .gauge-threshold .tlabel{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:9.5px;color:var(--paper);white-space:nowrap;}
+  .gauge-needle{position:absolute;top:-6px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid var(--paper);transform:translateX(-7px);transition:left .35s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 0 3px rgba(0,0,0,.5));}
+  .gauge-readout{display:flex;justify-content:space-between;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--line);}
+  .gauge-status{margin-top:10px;font-family:var(--mono);font-size:12.5px;padding:8px 10px;border-radius:2px;font-weight:600;letter-spacing:.02em;}
+  .gauge-status.ok{background:rgba(92,156,109,0.18);color:#8fd39f;border:1px solid rgba(92,156,109,0.5);}
+  .gauge-status.buckle{background:rgba(181,83,63,0.18);color:#e3947f;border:1px solid rgba(181,83,63,0.5);}
+
+  /* ---------- Comparison ---------- */
+  .compare-card{margin-top:14px;}
+  .bar-row{margin-bottom:14px;}
+  .bar-row .bar-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:#cfe0ee;margin-bottom:4px;}
+  .bar-row .bar-label .bv{color:var(--paper);font-weight:700;}
+  .bar-track{height:16px;border-radius:2px;background:rgba(255,255,255,0.06);overflow:hidden;border:1px solid var(--line-dim);}
+  .bar-fill{height:100%;border-radius:2px;transition:width .4s ease;}
+  .bar-fill.bs{background:linear-gradient(90deg,#4a7fa6,#7fb3d5);}
+  .bar-fill.aisc{background:linear-gradient(90deg,#8a5aa6,#b98cd9);}
+  .bar-fill.ec3{background:linear-gradient(90deg,#3f7a51,#5c9c6d);}
+
+  .sum-table{width:100%;border-collapse:collapse;margin-top:14px;font-family:var(--mono);font-size:12px;}
+  .sum-table th, .sum-table td{padding:8px 8px;text-align:right;border-bottom:1px solid var(--line-dim);}
+  .sum-table th:first-child, .sum-table td:first-child{text-align:left;}
+  .sum-table th{color:var(--line);font-weight:600;text-transform:uppercase;font-size:10.5px;letter-spacing:.04em;}
+  .sum-table td{color:var(--paper);}
+  .sum-table tr.govern td{color:#8fd3e8;font-weight:700;}
+
+  /* ---------- Result stamp ---------- */
+  .result{margin-top:16px;border:1px solid var(--amber);border-radius:3px;background:linear-gradient(135deg, rgba(224,168,62,0.12), rgba(224,168,62,0.03));padding:22px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden;}
+  .result::after{content:"MULTI-CODE";position:absolute;right:-10px;top:-14px;font-family:var(--display);font-size:48px;font-weight:700;color:rgba(224,168,62,0.06);letter-spacing:-1px;pointer-events:none;}
+  .result .r-label{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:6px;}
+  .result .r-value{font-family:var(--display);font-size:clamp(28px,4.2vw,42px);font-weight:600;color:var(--paper);line-height:1;}
+  .result .r-value .u{font-size:0.42em;color:var(--amber);margin-left:8px;font-family:var(--mono);}
+  .result .r-sub{font-family:var(--mono);font-size:12px;color:var(--line);max-width:380px;}
+
+  /* ---------- Footer ---------- */
+  footer.credits{text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--line);opacity:.7;margin-top:18px;letter-spacing:.05em;}
+  .signature{margin-top:26px;padding-top:18px;border-top:1px solid var(--line-dim);display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--body);font-size:13px;color:var(--paper);}
+  .signature b{color:var(--amber);font-weight:600;}
+  .signature a{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:5px;background:#0a66c2;color:#fff;text-decoration:none;transition:transform .15s, box-shadow .15s;}
+  .signature a:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(10,102,194,0.5);}
+  .signature a svg{width:15px;height:15px;}
+
+  .fade-in{animation:fadeIn .5s ease both;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ================= PRINT SHEET (screen: hidden) ================= */
+  #printSheet{display:none;}
+
+  /* ================= PRINT MEDIA ================= */
+  @media print{
+    @page{ margin:10mm; size:A4 portrait; }
+    body{background:#fff !important;color:#111 !important;padding:0;font-size:9.5px;}
+    .pdf-btn, .tabbar, .layout{display:none !important;}
+    .print-only{display:block !important;}
+    #printSheet{display:block !important;font-family:var(--mono);color:#111;}
+    #printSheet .ps-header{border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:8px;}
+    #printSheet .ps-title{font-family:var(--display);font-size:16px;font-weight:700;margin:0;}
+    #printSheet .ps-sub{font-size:9px;color:#444;margin-top:2px;}
+    #printSheet .ps-inputs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px 10px;font-size:8.7px;margin-bottom:8px;padding:6px 0;border-bottom:1px solid #999;}
+    #printSheet .ps-inputs div b{display:block;color:#555;font-size:7.6px;text-transform:uppercase;}
+    #printSheet .ps-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+    #printSheet .ps-code h4{font-size:10px;margin:0 0 4px;border-bottom:1px solid #333;padding-bottom:2px;}
+    #printSheet .ps-code .pr{display:flex;justify-content:space-between;gap:4px;font-size:8.4px;line-height:1.55;border-bottom:1px dotted #ccc;}
+    #printSheet .ps-code .pr span:first-child{color:#333;}
+    #printSheet .ps-code .pr b{color:#000;white-space:nowrap;}
+    #printSheet .ps-note{font-size:7.8px;color:#555;margin-top:3px;font-style:italic;}
+    #printSheet .ps-summary{margin-top:8px;border-top:2px solid #111;padding-top:6px;}
+    #printSheet .ps-summary table{width:100%;border-collapse:collapse;font-size:8.6px;}
+    #printSheet .ps-summary th,#printSheet .ps-summary td{border:1px solid #999;padding:3px 5px;text-align:right;}
+    #printSheet .ps-summary th:first-child,#printSheet .ps-summary td:first-child{text-align:left;}
+    #printSheet .ps-summary tr.govern td{font-weight:700;background:#f0f0f0;}
+    #printSheet .ps-final{margin-top:6px;border:1.5px solid #111;padding:6px 10px;font-size:10px;font-weight:700;display:flex;justify-content:space-between;}
+    #printSheet .ps-footer{margin-top:8px;text-align:center;font-size:8px;color:#555;border-top:1px solid #999;padding-top:5px;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="titleblock fade-in">
+    <div class="tb-left">
+      <p class="eyebrow">Structural Calculation Sheet</p>
+      <h1>Axial Capacity of a <span>Round Strut</span></h1>
+    </div>
+    <div class="tb-right">
+      Codes: <b>BS 5950-1:2000 · AISC 360-16 · EN 1993-1-1</b><br>
+      Method: <b>Perry–Robertson / χ-factor / AISC Ch.E</b><br>
+      Sheet: <b>001</b>&nbsp;&nbsp;Rev: <b>C</b><br>
+      <button class="pdf-btn" onclick="window.print()">⭳ Export Results to PDF</button>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- INPUT CARD -->
+    <div class="input-card fade-in">
+      <h2>Member Data</h2>
+
+      <div class="seg">
+        <button id="segSolid" class="active" onclick="setSection('solid')">Solid Bar</button>
+        <button id="segTube" onclick="setSection('tubular')">Tubular (CHS)</button>
+      </div>
+
+      <div class="field">
+        <label>Outer diameter &nbsp;<span class="unit">D — mm</span></label>
+        <input type="number" id="D" value="42" min="1" step="0.5">
+      </div>
+
+      <div class="field" id="fieldThickness" style="display:none;">
+        <label>Wall thickness &nbsp;<span class="unit">t — mm</span></label>
+        <input type="number" id="t" value="4" min="0.5" step="0.5">
+      </div>
+
+      <div class="field">
+        <label>Design strength &nbsp;<span class="unit">fy — N/mm²</span></label>
+        <input type="number" id="fy" value="235" min="1" step="5">
+      </div>
+
+      <div class="field">
+        <label>System length &nbsp;<span class="unit">L — mm</span></label>
+        <input type="number" id="L" value="160" min="1" step="5">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>End condition</label>
+          <select id="K">
+            <option value="1.0">Pinned–Pinned (K=1.0)</option>
+            <option value="0.85" selected>Fixed–Pinned (K=0.85)</option>
+            <option value="0.7">Fixed–Fixed, sway (K=0.7)</option>
+            <option value="0.5">Fixed–Fixed (K=0.5)</option>
+            <option value="2.0">Fixed–Free / cantilever (K=2.0)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Modulus &nbsp;<span class="unit">E</span></label>
+          <input type="number" id="E" value="210000" min="1" step="1000">
+        </div>
+      </div>
+
+      <!-- Code-specific design parameters -->
+      <div class="code-panel active" id="cp-bs">
+        <p class="cp-title">BS 5950-1:2000 parameters</p>
+        <div class="field">
+          <label>Strut curve</label>
+          <select id="curve">
+            <option value="2.0">a</option>
+            <option value="3.5">b</option>
+            <option value="5.5" selected>c</option>
+            <option value="8.0">d</option>
+          </select>
+        </div>
+        <div class="fos-box">
+          <label style="font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;">Factor of Safety (FOS)</label>
+          <input type="number" id="FOS_bs" value="1.50" min="1" step="0.05">
+          <div class="fos-ref"><b>Reference:</b> BS5950 is a limit-state code (partial factors already on loads). FOS=1.50 here is an informal additional global margin, typical for temporary works.</div>
+        </div>
+      </div>
+
+      <div class="code-panel" id="cp-aisc">
+        <p class="cp-title">AISC 360-16 parameters</p>
+        <p class="hint" style="margin:0 0 10px;">Chapter E uses a single unified curve (no user-selected curve family).</p>
+        <div class="fos-box">
+          <label style="font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;">Factor of Safety (FOS)</label>
+          <input type="number" id="FOS_aisc" value="1.67" min="1" step="0.01">
+          <div class="fos-ref"><b>Reference:</b> AISC 360 ASD uses Ω<sub>c</sub> = 1.67 on the nominal strength P<sub>n</sub> — default here matches it exactly.</div>
+        </div>
+      </div>
+
+      <div class="code-panel" id="cp-ec3">
+        <p class="cp-title">Eurocode EN 1993-1-1 parameters</p>
+        <div class="field">
+          <label>Buckling curve &nbsp;<span class="unit">α</span></label>
+          <select id="ecCurve">
+            <option value="0.13">a0 (α=0.13)</option>
+            <option value="0.21">a (α=0.21)</option>
+            <option value="0.34">b (α=0.34)</option>
+            <option value="0.49" selected>c (α=0.49)</option>
+            <option value="0.76">d (α=0.76)</option>
+          </select>
+          <p class="hint">Table 6.2 doesn't list solid round bars explicitly — curve (c) is a conservative default. Hot-finished CHS may use curve (a).</p>
+        </div>
+        <div class="fos-box">
+          <label style="font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);text-transform:uppercase;">Factor of Safety (FOS)</label>
+          <input type="number" id="FOS_ec3" value="1.50" min="1" step="0.05">
+          <div class="fos-ref"><b>Reference:</b> EC3 uses γ<sub>M1</sub>=1.0 on member buckling resistance already. FOS=1.50 is an informal additional margin.</div>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <svg id="diagramSvg" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg"></svg>
+        <p class="diagram-caption" id="diagramCaption">ELEVATION — SOLID CIRCULAR SECTION</p>
+      </div>
+    </div>
+
+    <!-- CALC SHEET -->
+    <div class="calc-sheet">
+
+      <div class="tabbar">
+        <button class="tabbtn active" data-tab="bs">BS 5950-1:2000</button>
+        <button class="tabbtn" data-tab="aisc">AISC 360-16</button>
+        <button class="tabbtn" data-tab="ec3">Eurocode EN 1993-1-1</button>
+      </div>
+
+      <!-- ================= BS 5950 TAB ================= -->
+      <div class="tabpanel active" id="tab-bs">
+        <div class="card fade-in">
+          <h3><span class="num">1</span>Section Properties &amp; Classification</h3>
+          <div class="row"><span class="lbl">Gross area</span><span class="formula" id="bs-A-f">A = πD²/4</span><span class="val" id="out-A">–</span></div>
+          <div class="row"><span class="lbl">Radius of gyration</span><span class="formula" id="bs-r-f">r = D/4</span><span class="val" id="out-r">–</span></div>
+          <div class="row" id="bs-Dt-row" style="display:none;"><span class="lbl">D/t ratio</span><span class="formula">Table 12 (axial): 80ε²</span><span class="val" id="bs-Dt">–</span></div>
+          <div class="note" id="bs-class-note">Solid section — Class 1 plastic, no local buckling check required.</div>
+        </div>
+
+        <div class="card fade-in">
+          <h3><span class="num">2</span>Slenderness</h3>
+          <div class="row"><span class="lbl">Effective length</span><span class="formula">L<sub>E</sub> = K·L</span><span class="val" id="out-Le">–</span></div>
+          <div class="row"><span class="lbl">Slenderness ratio</span><span class="formula">λ = L<sub>E</sub>/r</span><span class="val" id="out-lam">–</span></div>
+          <div class="row"><span class="lbl">Limiting slenderness</span><span class="formula">λ₀ = 0.2√(π²E/py)</span><span class="val" id="out-lam0">–</span></div>
+          <div class="gauge-wrap" style="margin-top:12px;">
+            <div class="gauge-track" id="gaugeTrack">
+              <div class="gauge-zone-ok" id="zoneOk"></div>
+              <div class="gauge-zone-buckle" id="zoneBuckle"></div>
+              <div class="gauge-threshold" id="threshold"><span class="tlabel">λ₀</span></div>
+              <div class="gauge-needle" id="needle"></div>
+            </div>
+            <div class="gauge-readout"><span>0</span><span id="gaugeMax">—</span></div>
+            <div class="gauge-status" id="gaugeStatus">–</div>
+          </div>
+        </div>
+
+        <div class="card fade-in">
+          <h3><span class="num">3</span>Perry–Robertson Compressive Strength</h3>
+          <div class="row"><span class="lbl">Design strength used</span><span class="formula">py (or p<sub>yr</sub> if Class 4)</span><span class="val" id="out-pyuse">–</span></div>
+          <div class="row"><span class="lbl">Robertson factor</span><span class="formula">η = max(0, a(λ−λ₀)/1000)</span><span class="val" id="out-eta">–</span></div>
+          <div class="row"><span class="lbl">Euler strength</span><span class="formula">p<sub>E</sub> = π²E/λ²</span><span class="val" id="out-pE">–</span></div>
+          <div class="row"><span class="lbl">Perry factor</span><span class="formula">φ = (py+(η+1)p<sub>E</sub>)/2</span><span class="val" id="out-phi">–</span></div>
+          <div class="row"><span class="lbl">Compressive strength</span><span class="formula">p<sub>c</sub></span><span class="val" id="out-pc">–</span></div>
+          <div class="note" id="regime-note">–</div>
+        </div>
+
+        <div class="card fade-in">
+          <h3><span class="num">4</span>Compression Resistance &amp; FOS</h3>
+          <div class="row"><span class="lbl">Squash load</span><span class="formula">P<sub>y</sub> = A·py</span><span class="val" id="out-Py">–</span></div>
+          <div class="row highlight"><span class="lbl">Buckling resistance</span><span class="formula">P<sub>c</sub> = A·p<sub>c</sub></span><span class="val" id="out-Pcfull">–</span></div>
+          <div class="row highlight"><span class="lbl">Allowable (÷ FOS)</span><span class="formula" id="bs-fos-f">P<sub>c</sub>/1.50</span><span class="val" id="out-Pc-allow">–</span></div>
+        </div>
+      </div>
+
+      <!-- ================= AISC TAB ================= -->
+      <div class="tabpanel" id="tab-aisc">
+        <div class="card fade-in">
+          <h3><span class="num">1</span>Section Properties &amp; Classification</h3>
+          <div class="row"><span class="lbl">Gross area</span><span class="formula" id="aisc-A-f">A = πD²/4</span><span class="val" id="aisc-A">–</span></div>
+          <div class="row"><span class="lbl">Radius of gyration</span><span class="formula" id="aisc-r-f">r = D/4</span><span class="val" id="aisc-r">–</span></div>
+          <div class="row" id="aisc-Dt-row" style="display:none;"><span class="lbl">D/t ratio</span><span class="formula">Table B4.1a Case 9: 0.11E/Fy</span><span class="val" id="aisc-Dt">–</span></div>
+          <div class="note" id="aisc-class-note">Solid section — no local buckling check required.</div>
+          <div class="row"><span class="lbl">Effective slenderness</span><span class="formula">KL/r</span><span class="val" id="aisc-KLr">–</span></div>
+        </div>
+
+        <div class="card fade-in">
+          <h3><span class="num">2</span>Flexural Buckling Stress — Ch. E3</h3>
+          <div class="row"><span class="lbl">Elastic (Euler) stress</span><span class="formula">F<sub>e</sub> = π²E/(KL/r)²</span><span class="val" id="aisc-Fe">–</span></div>
+          <div class="row"><span class="lbl">Slenderness limit</span><span class="formula">4.71√(E/Fy)</span><span class="val" id="aisc-limit">–</span></div>
+          <div class="row"><span class="lbl">Governing equation</span><span class="formula">E3-2 / E3-3</span><span class="val" id="aisc-eqn">–</span></div>
+          <div class="row"><span class="lbl">Critical stress</span><span class="formula" id="aisc-Fcr-formula">F<sub>cr</sub></span><span class="val" id="aisc-Fcr">–</span></div>
+          <div class="note" id="aisc-regime-note">–</div>
+        </div>
+
+        <div class="card fade-in">
+          <h3><span class="num">3</span>Nominal, Design Strength &amp; FOS</h3>
+          <div class="row highlight"><span class="lbl">Nominal strength</span><span class="formula">P<sub>n</sub> = F<sub>cr</sub>·A<sub>g</sub></span><span class="val" id="aisc-Pn">–</span></div>
+          <div class="row"><span class="lbl">LRFD design strength</span><span class="formula">φ<sub>c</sub>P<sub>n</sub> , φ<sub>c</sub>=0.90</span><span class="val" id="aisc-PnLRFD">–</span></div>
+          <div class="row"><span class="lbl">ASD allowable strength</span><span class="formula">P<sub>n</sub>/Ω<sub>c</sub> , Ω<sub>c</sub>=1.67</span><span class="val" id="aisc-PnASD">–</span></div>
+          <div class="row highlight"><span class="lbl">Allowable (÷ user FOS)</span><span class="formula" id="aisc-fos-f">P<sub>n</sub>/1.67</span><span class="val" id="aisc-Pn-allow">–</span></div>
+        </div>
+      </div>
+
+      <!-- ================= EC3 TAB ================= -->
+      <div class="tabpanel" id="tab-ec3">
+        <div class="card fade-in">
+          <h3><span class="num">1</span>Section Properties &amp; Classification</h3>
+          <div class="row"><span class="lbl">Gross area</span><span class="formula" id="ec3-A-f">A = πD²/4</span><span class="val" id="ec3-A">–</span></div>
+          <div class="row"><span class="lbl">Radius of gyration</span><span class="formula" id="ec3-i-f">i = D/4</span><span class="val" id="ec3-i">–</span></div>
+          <div class="row" id="ec3-Dt-row" style="display:none;"><span class="lbl">d/t ratio</span><span class="formula">Table 5.2 sheet 3: 90ε²</span><span class="val" id="ec3-Dt">–</span></div>
+          <div class="note" id="ec3-class-note">Solid section — no local buckling check required.</div>
+          <div class="row"><span class="lbl">Buckling factor</span><span class="formula">ε = √(235/fy)</span><span class="val" id="ec3-eps">–</span></div>
+          <div class="row"><span class="lbl">Reference slenderness</span><span class="formula">λ₁ = 93.9ε</span><span class="val" id="ec3-lam1">–</span></div>
+          <div class="row"><span class="lbl">Non-dim. slenderness</span><span class="formula">λ̄ = (L<sub>cr</sub>/i)/λ₁</span><span class="val" id="ec3-lambar">–</span></div>
+        </div>
+
+        <div class="card fade-in">
+          <h3><span class="num">2</span>Buckling Reduction Factor — Cl. 6.3.1</h3>
+          <div class="row"><span class="lbl">Imperfection factor</span><span class="formula">α</span><span class="val" id="ec3-alpha">–</span></div>
+          <div class="row"><span class="lbl">Perry-type factor</span><span class="formula">Φ = 0.5[1+α(λ̄−0.2)+λ̄²]</span><span class="val" id="ec3-phi">–</span></div>
+          <div class="row"><span class="lbl">Reduction factor</span><span class="formula">χ = 1/(Φ+√(Φ²−λ̄²)) ≤ 1.0</span><span class="val" id="ec3-chi">–</span></div>
+          <div class="note" id="ec3-regime-note">–</div>
+        </div>
+
+        <div class="card fade-in">
+          <h3><span class="num">3</span>Buckling Resistance &amp; FOS</h3>
+          <div class="row"><span class="lbl">Partial factor</span><span class="formula">γ<sub>M1</sub></span><span class="val" id="ec3-gamma">1.00</span></div>
+          <div class="row highlight"><span class="lbl">Design buckling resistance</span><span class="formula">N<sub>b,Rd</sub> = χ·A·f<sub>y</sub>/γ<sub>M1</sub></span><span class="val" id="ec3-NbRd">–</span></div>
+          <div class="row highlight"><span class="lbl">Allowable (÷ user FOS)</span><span class="formula" id="ec3-fos-f">N<sub>b,Rd</sub>/1.50</span><span class="val" id="ec3-Nb-allow">–</span></div>
+        </div>
+      </div>
+
+      <!-- ================= COMPARISON (always visible) ================= -->
+      <div class="card fade-in compare-card">
+        <h3><span class="num">Σ</span>Code Comparison &amp; Governing Working Load</h3>
+        <div class="bar-row">
+          <div class="bar-label"><span>BS 5950-1 — P<sub>c</sub> (nominal)</span><span class="bv" id="cmp-bs-val">–</span></div>
+          <div class="bar-track"><div class="bar-fill bs" id="cmp-bs-bar" style="width:0%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>AISC 360 — P<sub>n</sub> (nominal)</span><span class="bv" id="cmp-aisc-val">–</span></div>
+          <div class="bar-track"><div class="bar-fill aisc" id="cmp-aisc-bar" style="width:0%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>Eurocode 3 — N<sub>b,Rd</sub> (nominal)</span><span class="bv" id="cmp-ec3-val">–</span></div>
+          <div class="bar-track"><div class="bar-fill ec3" id="cmp-ec3-bar" style="width:0%"></div></div>
+        </div>
+
+        <table class="sum-table">
+          <thead><tr><th>Code</th><th>Nominal (kN)</th><th>FOS</th><th>Allowable (kN)</th></tr></thead>
+          <tbody id="sumTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="result fade-in">
+        <div>
+          <div class="r-label">Governing Allowable Working Load</div>
+          <div class="r-value" id="out-final-big">–<span class="u">kN</span></div>
+        </div>
+        <div class="r-sub" id="result-sub">–</div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="credits">CALCULATED PER BS 5950-1:2000 · AISC 360-16 · EN 1993-1-1 · VALUES UPDATE LIVE · VERIFY END-FIXITY, BUCKLING CURVE AND FOS FOR YOUR ACTUAL PROJECT</footer>
+
+  <div class="signature">
+    Developed by <b>Mohamed El-Bana</b>
+    <a href="https://www.linkedin.com/in/mohamedel-bana" target="_blank" rel="noopener" title="LinkedIn — Mohamed El-Bana">
+      <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+    </a>
+  </div>
+
+  <!-- ============ PRINT-ONLY SINGLE PAGE SHEET ============ -->
+  <div id="printSheet" class="print-only"></div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (n, d=2) => Number(n).toLocaleString('en-GB', {minimumFractionDigits:d, maximumFractionDigits:d});
+let sectionType = 'solid';
+
+// ---------------- Section type toggle ----------------
+function setSection(type){
+  sectionType = type;
+  $('segSolid').classList.toggle('active', type==='solid');
+  $('segTube').classList.toggle('active', type==='tubular');
+  $('fieldThickness').style.display = type==='tubular' ? 'block' : 'none';
+  calc();
+}
+
+// ---------------- Tabs (also drive input-panel code-panels) ----------------
+document.querySelectorAll('.tabbtn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.code-panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    $('tab-'+btn.dataset.tab).classList.add('active');
+    $('cp-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+function drawDiagram(D, t, L, tubular){
+  const svg = $('diagramSvg');
+  const cx = 150, baseY = 190, topY = 30;
+  const rPix = Math.max(10, Math.min(34, D/2 * 0.8));
+  const innerPix = tubular ? Math.max(2, rPix * Math.max(0,(D-2*t))/D) : 0;
+  let sectionView = `<circle cx="60" cy="190" r="${Math.max(8,Math.min(20,D/2*0.45))}" fill="none" stroke="#f2ede0" stroke-width="1.5"/>`;
+  if(tubular){
+    const outerR = Math.max(8,Math.min(20,D/2*0.45));
+    const innerR = Math.max(2, outerR * Math.max(0,(D-2*t))/D);
+    sectionView = `<circle cx="60" cy="190" r="${outerR}" fill="none" stroke="#f2ede0" stroke-width="1.5"/>
+                   <circle cx="60" cy="190" r="${innerR}" fill="none" stroke="#f2ede0" stroke-width="1"/>`;
+  } else {
+    sectionView += `<circle cx="60" cy="190" r="1.5" fill="#f2ede0"/>`;
+  }
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#7fb3d5"/>
+      </marker>
+    </defs>
+    <rect x="0" y="0" width="300" height="220" fill="none"/>
+    <line x1="110" y1="192" x2="190" y2="192" stroke="#7fb3d5" stroke-width="1.5"/>
+    ${[...Array(8)].map((_,i)=>`<line x1="${112+i*10}" y1="192" x2="${104+i*10}" y2="202" stroke="#7fb3d5" stroke-width="1"/>`).join('')}
+    <rect x="${cx-rPix}" y="${topY}" width="${rPix*2}" height="${baseY-topY}" rx="${rPix}" fill="none" stroke="#f2ede0" stroke-width="2"/>
+    ${tubular ? `<rect x="${cx-rPix+2}" y="${topY+2}" width="${rPix*2-4}" height="${baseY-topY-4}" rx="${Math.max(0,rPix-2)}" fill="none" stroke="#f2ede0" stroke-width="1" stroke-dasharray="3,3"/>` : ''}
+    <line x1="${cx-rPix}" y1="${topY}" x2="${cx+rPix}" y2="${topY}" stroke="#f2ede0" stroke-width="1.5"/>
+    <line x1="230" y1="${topY}" x2="230" y2="${baseY}" stroke="#7fb3d5" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <line x1="${cx+rPix}" y1="${topY}" x2="235" y2="${topY}" stroke="#7fb3d5" stroke-width="1"/>
+    <line x1="${cx+rPix}" y1="${baseY}" x2="235" y2="${baseY}" stroke="#7fb3d5" stroke-width="1"/>
+    <text x="242" y="${(topY+baseY)/2+4}" fill="#7fb3d5" font-family="JetBrains Mono" font-size="11">L=${L}</text>
+    <line x1="${cx-rPix}" y1="60" x2="${cx+rPix}" y2="60" stroke="#e0a83e" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <line x1="${cx-rPix}" y1="${topY}" x2="${cx-rPix}" y2="63" stroke="#e0a83e" stroke-width="1"/>
+    <line x1="${cx+rPix}" y1="${topY}" x2="${cx+rPix}" y2="63" stroke="#e0a83e" stroke-width="1"/>
+    <text x="${cx}" y="52" fill="#e0a83e" font-family="JetBrains Mono" font-size="11" text-anchor="middle">D=${D}${tubular? ' t='+t : ''}</text>
+    ${sectionView}
+  `;
+  $('diagramCaption').textContent = tubular ? 'ELEVATION — TUBULAR (CHS) SECTION' : 'ELEVATION — SOLID CIRCULAR SECTION';
+}
+
+function calc(){
+  const D = parseFloat($('D').value);
+  const t = parseFloat($('t').value);
+  const fy = parseFloat($('fy').value);
+  const L = parseFloat($('L').value);
+  const K = parseFloat($('K').value);
+  const E = parseFloat($('E').value);
+  const a_bs = parseFloat($('curve').value);
+  const alpha_ec3 = parseFloat($('ecCurve').value);
+  const FOS_bs = parseFloat($('FOS_bs').value);
+  const FOS_aisc = parseFloat($('FOS_aisc').value);
+  const FOS_ec3 = parseFloat($('FOS_ec3').value);
+  const tubular = sectionType==='tubular';
+
+  if(!D || !fy || !L || !K || !E || D<=0 || fy<=0 || L<=0 || E<=0) return;
+  if(tubular && (!t || t<=0 || t>=D/2)) return;
+
+  // ---------------- Geometry ----------------
+  let A, r, Dt, dIn;
+  if(tubular){
+    dIn = D - 2*t;
+    A = Math.PI/4*(D*D - dIn*dIn);
+    const I = Math.PI/64*(Math.pow(D,4) - Math.pow(dIn,4));
+    r = Math.sqrt(I/A);
+    Dt = D/t;
+  } else {
+    A = Math.PI*D*D/4;
+    r = D/4;
+    Dt = null;
+  }
+  const Le = K*L;
+  const lam = Le/r;
+
+  const AfDisp = tubular ? 'A = π(D²−d²)/4' : 'A = πD²/4';
+  const RfDisp = tubular ? 'r = √(I/A)' : 'r = D/4';
+  $('bs-A-f').textContent = AfDisp;   $('bs-r-f').textContent = RfDisp;
+  $('aisc-A-f').textContent = AfDisp; $('aisc-r-f').textContent = RfDisp;
+  $('ec3-A-f').textContent = AfDisp;  $('ec3-i-f').textContent = RfDisp;
+
+  // ================= BS 5950 =================
+  let py_bs = fy, bsClassText, bsSlender=false;
+  if(!tubular){
+    bsClassText = 'Solid section — Class 1 plastic, no local buckling check required.';
+    $('bs-Dt-row').style.display='none';
+  } else {
+    const eps = Math.sqrt(275/fy);
+    const limit3 = 80*eps*eps;
+    $('bs-Dt-row').style.display='flex';
+    $('bs-Dt').textContent = fmt(Dt,1) + ' (limit ' + fmt(limit3,1) + ')';
+    if(Dt <= limit3){
+      bsClassText = `Class 3 semi-compact (D/t=${fmt(Dt,1)} ≤ 80ε²=${fmt(limit3,1)}). Gross section fully effective, py unchanged.`;
+    } else {
+      py_bs = fy*Math.pow(limit3/Dt,2);
+      bsSlender = true;
+      bsClassText = `Class 4 SLENDER (D/t=${fmt(Dt,1)} > 80ε²=${fmt(limit3,1)}). Reduced strength p_yr = py·(80ε²/(D/t))² = ${fmt(py_bs,1)} N/mm² applied per BS5950 effective-stress method.`;
+    }
+  }
+  $('bs-class-note').className = bsSlender ? 'note warn' : 'note';
+  $('bs-class-note').textContent = bsClassText;
+
+  const lam0 = 0.2*Math.sqrt(Math.PI*Math.PI*E/py_bs);
+  const eta = Math.max(0, a_bs*(lam-lam0)/1000);
+  const pE = Math.PI*Math.PI*E/(lam*lam);
+  const phi = (py_bs+(eta+1)*pE)/2;
+  const pc = (pE*py_bs)/(phi+Math.sqrt(Math.max(0,phi*phi-pE*py_bs)));
+  const Py = A*py_bs;
+  const Pc_bs = A*pc;
+  const Pc_bs_allow = Pc_bs/FOS_bs;
+
+  $('out-A').innerHTML = fmt(A,1)+'<span class="u">mm²</span>';
+  $('out-r').innerHTML = fmt(r,2)+'<span class="u">mm</span>';
+  $('out-pyuse').innerHTML = fmt(py_bs,2)+'<span class="u">N/mm²</span>';
+  $('out-Le').innerHTML = fmt(Le,1)+'<span class="u">mm</span>';
+  $('out-lam').innerHTML = fmt(lam,2);
+  $('out-lam0').innerHTML = fmt(lam0,2);
+  $('out-eta').innerHTML = fmt(eta,4);
+  $('out-pE').innerHTML = fmt(pE,1)+'<span class="u">N/mm²</span>';
+  $('out-phi').innerHTML = fmt(phi,1)+'<span class="u">N/mm²</span>';
+  $('out-pc').innerHTML = fmt(pc,2)+'<span class="u">N/mm²</span>';
+  $('out-Py').innerHTML = fmt(Py/1000,2)+'<span class="u">kN</span>';
+  $('out-Pcfull').innerHTML = fmt(Pc_bs/1000,2)+'<span class="u">kN</span>';
+  $('bs-fos-f').innerHTML = `P<sub>c</sub>/${fmt(FOS_bs,2)}`;
+  $('out-Pc-allow').innerHTML = fmt(Pc_bs_allow/1000,2)+'<span class="u">kN</span>';
+
+  const stocky = lam<=lam0;
+  $('regime-note').className = stocky ? 'note':'note warn';
+  $('regime-note').textContent = stocky
+    ? `λ (${fmt(lam,2)}) ≤ λ₀ (${fmt(lam0,2)}) → strut is stocky. η=0, pc≈py(used). Member yields before buckling.`
+    : `λ (${fmt(lam,2)}) > λ₀ (${fmt(lam0,2)}) → buckling governs. pc reduced below py via Perry–Robertson.`;
+
+  const gmax = Math.max(lam*1.3, lam0*1.6, 10);
+  const pct = v => Math.min(100,(v/gmax)*100);
+  $('zoneOk').style.width = pct(lam0)+'%';
+  $('zoneBuckle').style.left = pct(lam0)+'%';
+  $('zoneBuckle').style.width = (100-pct(lam0))+'%';
+  $('threshold').style.left = pct(lam0)+'%';
+  $('needle').style.left = pct(lam)+'%';
+  $('gaugeMax').textContent = fmt(gmax,0);
+  const gs = $('gaugeStatus');
+  if(stocky){ gs.className='gauge-status ok'; gs.textContent=`STOCKY — YIELD GOVERNS (λ ${fmt(lam,1)} ≤ λ₀ ${fmt(lam0,1)})`; }
+  else { gs.className='gauge-status buckle'; gs.textContent=`SLENDER — BUCKLING GOVERNS (λ ${fmt(lam,1)} > λ₀ ${fmt(lam0,1)})`; }
+
+  // ================= AISC 360 =================
+  let aiscClassText, aiscSlender=false, aiscValid=true;
+  if(!tubular){
+    aiscClassText = 'Solid section — no local buckling check required.';
+    $('aisc-Dt-row').style.display='none';
+  } else {
+    const limitAisc = 0.11*E/fy;
+    $('aisc-Dt-row').style.display='flex';
+    $('aisc-Dt').textContent = fmt(Dt,1)+' (limit '+fmt(limitAisc,1)+')';
+    if(Dt<=limitAisc){
+      aiscClassText = `Nonslender (D/t=${fmt(Dt,1)} ≤ 0.11E/Fy=${fmt(limitAisc,1)}). Full section, Q=1.0.`;
+    } else {
+      aiscSlender = true; aiscValid = false;
+      aiscClassText = `SLENDER (D/t=${fmt(Dt,1)} > 0.11E/Fy=${fmt(limitAisc,1)}). AISC §E7.2 (round HSS) local-buckling reduction is required and is NOT computed automatically by this tool — increase wall thickness or apply §E7.2 manually.`;
+    }
+  }
+  $('aisc-class-note').className = aiscSlender ? 'note bad' : 'note';
+  $('aisc-class-note').textContent = aiscClassText;
+
+  const Fe = Math.PI*Math.PI*E/(lam*lam);
+  const limitKLr = 4.71*Math.sqrt(E/fy);
+  const inelastic = lam<=limitKLr;
+  const Fcr = inelastic ? Math.pow(0.658, fy/Fe)*fy : 0.877*Fe;
+  const Pn = aiscValid ? Fcr*A : NaN;
+  const phi_c=0.90, omega_c=1.67;
+  const Pn_LRFD = aiscValid ? phi_c*Pn : NaN;
+  const Pn_ASD = aiscValid ? Pn/omega_c : NaN;
+  const Pn_allow = aiscValid ? Pn/FOS_aisc : NaN;
+
+  $('aisc-A').innerHTML = fmt(A,1)+'<span class="u">mm²</span>';
+  $('aisc-r').innerHTML = fmt(r,2)+'<span class="u">mm</span>';
+  $('aisc-KLr').innerHTML = fmt(lam,2);
+  $('aisc-Fe').innerHTML = fmt(Fe,1)+'<span class="u">N/mm²</span>';
+  $('aisc-limit').innerHTML = fmt(limitKLr,1);
+  $('aisc-eqn').innerHTML = inelastic ? 'E3-2 (inelastic)' : 'E3-3 (elastic)';
+  $('aisc-Fcr-formula').innerHTML = inelastic ? 'F<sub>cr</sub>=0.658^(Fy/Fe)·Fy' : 'F<sub>cr</sub>=0.877·F<sub>e</sub>';
+  $('aisc-Fcr').innerHTML = fmt(Fcr,2)+'<span class="u">N/mm²</span>';
+  $('aisc-regime-note').textContent = inelastic
+    ? `KL/r (${fmt(lam,2)}) ≤ 4.71√(E/Fy) (${fmt(limitKLr,1)}) → inelastic range, Eq. E3-2 governs.`
+    : `KL/r (${fmt(lam,2)}) > 4.71√(E/Fy) (${fmt(limitKLr,1)}) → elastic range, Eq. E3-3 governs.`;
+
+  if(aiscValid){
+    $('aisc-Pn').innerHTML = fmt(Pn/1000,2)+'<span class="u">kN</span>';
+    $('aisc-PnLRFD').innerHTML = fmt(Pn_LRFD/1000,2)+'<span class="u">kN</span>';
+    $('aisc-PnASD').innerHTML = fmt(Pn_ASD/1000,2)+'<span class="u">kN</span>';
+    $('aisc-fos-f').innerHTML = `P<sub>n</sub>/${fmt(FOS_aisc,2)}`;
+    $('aisc-Pn-allow').innerHTML = fmt(Pn_allow/1000,2)+'<span class="u">kN</span>';
+  } else {
+    $('aisc-Pn').textContent='N/A — slender';
+    $('aisc-PnLRFD').textContent='N/A';
+    $('aisc-PnASD').textContent='N/A';
+    $('aisc-fos-f').innerHTML='—';
+    $('aisc-Pn-allow').textContent='N/A';
+  }
+
+  // ================= EC3 =================
+  let ec3ClassText, ec3Slender=false, ec3Valid=true;
+  const epsEc3 = Math.sqrt(235/fy);
+  if(!tubular){
+    ec3ClassText = 'Solid section — no local buckling check required.';
+    $('ec3-Dt-row').style.display='none';
+  } else {
+    const limit3Ec3 = 90*epsEc3*epsEc3;
+    $('ec3-Dt-row').style.display='flex';
+    $('ec3-Dt').textContent = fmt(Dt,1)+' (limit '+fmt(limit3Ec3,1)+')';
+    if(Dt<=limit3Ec3){
+      ec3ClassText = `Class ≤3 (d/t=${fmt(Dt,1)} ≤ 90ε²=${fmt(limit3Ec3,1)}). Gross section resistance A·fy applies.`;
+    } else {
+      ec3Slender = true; ec3Valid=false;
+      ec3ClassText = `Class 4 SLENDER (d/t=${fmt(Dt,1)} > 90ε²=${fmt(limit3Ec3,1)}). Effective section per EN 1993-1-6 is required and is NOT computed automatically — increase wall thickness or apply the slender-CHS provisions manually.`;
+    }
+  }
+  $('ec3-class-note').className = ec3Slender ? 'note bad' : 'note';
+  $('ec3-class-note').textContent = ec3ClassText;
+
+  const lam1 = 93.9*epsEc3;
+  const lamBar = lam/lam1;
+  const Phi = 0.5*(1+alpha_ec3*(lamBar-0.2)+lamBar*lamBar);
+  let chi = 1/(Phi+Math.sqrt(Math.max(0,Phi*Phi-lamBar*lamBar)));
+  chi = Math.min(chi,1.0);
+  const gammaM1=1.0;
+  const NbRd = ec3Valid ? chi*A*fy/gammaM1 : NaN;
+  const NbRd_allow = ec3Valid ? NbRd/FOS_ec3 : NaN;
+
+  $('ec3-A').innerHTML = fmt(A,1)+'<span class="u">mm²</span>';
+  $('ec3-i').innerHTML = fmt(r,2)+'<span class="u">mm</span>';
+  $('ec3-eps').innerHTML = fmt(epsEc3,3);
+  $('ec3-lam1').innerHTML = fmt(lam1,2);
+  $('ec3-lambar').innerHTML = fmt(lamBar,4);
+  $('ec3-alpha').innerHTML = fmt(alpha_ec3,2);
+  $('ec3-phi').innerHTML = fmt(Phi,4);
+  $('ec3-chi').innerHTML = fmt(chi,4);
+  $('ec3-regime-note').textContent = chi>=0.999
+    ? `λ̄ (${fmt(lamBar,3)}) very low → χ=1.00, no buckling reduction: A·fy governs.`
+    : `χ=${fmt(chi,3)} reduces plastic resistance A·fy for flexural buckling.`;
+  if(ec3Valid){
+    $('ec3-NbRd').innerHTML = fmt(NbRd/1000,2)+'<span class="u">kN</span>';
+    $('ec3-fos-f').innerHTML = `N<sub>b,Rd</sub>/${fmt(FOS_ec3,2)}`;
+    $('ec3-Nb-allow').innerHTML = fmt(NbRd_allow/1000,2)+'<span class="u">kN</span>';
+  } else {
+    $('ec3-NbRd').textContent='N/A — slender';
+    $('ec3-fos-f').innerHTML='—';
+    $('ec3-Nb-allow').textContent='N/A';
+  }
+
+  // ================= Comparison & governing =================
+  const rows = [
+    {code:'BS 5950-1', nominal:Pc_bs, fos:FOS_bs, allow:Pc_bs_allow, valid:true},
+    {code:'AISC 360', nominal:Pn, fos:FOS_aisc, allow:Pn_allow, valid:aiscValid},
+    {code:'Eurocode 3', nominal:NbRd, fos:FOS_ec3, allow:NbRd_allow, valid:ec3Valid}
+  ];
+  const validRows = rows.filter(r=>r.valid);
+  const maxNominal = Math.max(...validRows.map(r=>r.nominal));
+
+  $('cmp-bs-val').textContent = fmt(Pc_bs/1000,2)+' kN';
+  $('cmp-bs-bar').style.width = (Pc_bs/maxNominal*100)+'%';
+  if(aiscValid){ $('cmp-aisc-val').textContent = fmt(Pn/1000,2)+' kN'; $('cmp-aisc-bar').style.width=(Pn/maxNominal*100)+'%'; }
+  else { $('cmp-aisc-val').textContent='N/A (slender)'; $('cmp-aisc-bar').style.width='0%'; }
+  if(ec3Valid){ $('cmp-ec3-val').textContent = fmt(NbRd/1000,2)+' kN'; $('cmp-ec3-bar').style.width=(NbRd/maxNominal*100)+'%'; }
+  else { $('cmp-ec3-val').textContent='N/A (slender)'; $('cmp-ec3-bar').style.width='0%'; }
+
+  const governRow = validRows.reduce((a,b)=> b.allow<a.allow ? b : a);
+  let tbody='';
+  rows.forEach(r=>{
+    const isGovern = r.valid && r===governRow;
+    tbody += `<tr class="${isGovern?'govern':''}"><td>${r.code}${r.valid?'':' *'}</td><td>${r.valid?fmt(r.nominal/1000,2):'N/A'}</td><td>${r.valid?fmt(r.fos,2):'—'}</td><td>${r.valid?fmt(r.allow/1000,2):'N/A'}</td></tr>`;
+  });
+  $('sumTableBody').innerHTML = tbody;
+
+  $('out-final-big').innerHTML = fmt(governRow.allow/1000,2)+'<span class="u">kN</span>';
+  $('result-sub').textContent = `Lowest allowable working load among valid codes — governed by ${governRow.code} (FOS ${fmt(governRow.fos,2)}). ${rows.some(r=>!r.valid) ? 'Codes marked * are Class 4 slender and excluded — see warnings above.' : ''}`;
+
+  drawDiagram(D, t, L, tubular);
+  renderPrintSheet({D,t,fy,L,K,E,tubular,A,r,Dt,
+    bs:{lam,lam0,eta,pE,phi,pc,py_bs,Py,Pc_bs,FOS_bs,Pc_bs_allow,bsClassText,stocky},
+    aisc:{Fe,limitKLr,inelastic,Fcr,Pn,Pn_LRFD,Pn_ASD,FOS_aisc,Pn_allow,aiscClassText,aiscValid},
+    ec3:{epsEc3,lam1,lamBar,alpha_ec3,Phi,chi,NbRd,FOS_ec3,NbRd_allow,ec3ClassText,ec3Valid},
+    rows, governRow});
+}
+
+function renderPrintSheet(d){
+  const dt = new Date().toLocaleDateString('en-GB');
+  const inputsHtml = `
+    <div><b>Section</b>${d.tubular?'Tubular (CHS)':'Solid bar'}</div>
+    <div><b>D (mm)</b>${fmt(d.D,1)}</div>
+    ${d.tubular?`<div><b>t (mm)</b>${fmt(d.t,1)}</div>`:''}
+    <div><b>fy (N/mm²)</b>${fmt(d.fy,0)}</div>
+    <div><b>L (mm)</b>${fmt(d.L,0)}</div>
+    <div><b>K</b>${fmt(d.K,2)}</div>
+    <div><b>E (N/mm²)</b>${fmt(d.E,0)}</div>
+    <div><b>A (mm²)</b>${fmt(d.A,1)}</div>
+    <div><b>r (mm)</b>${fmt(d.r,2)}</div>
+    ${d.tubular?`<div><b>D/t</b>${fmt(d.Dt,1)}</div>`:''}
+  `;
+
+  const bs = d.bs;
+  const bsHtml = `
+    <div class="ps-code">
+      <h4>BS 5950-1:2000</h4>
+      <div class="pr"><span>py used</span><b>${fmt(bs.py_bs,1)} N/mm²</b></div>
+      <div class="pr"><span>λ = L<sub>E</sub>/r</span><b>${fmt(bs.lam,2)}</b></div>
+      <div class="pr"><span>λ₀</span><b>${fmt(bs.lam0,2)}</b></div>
+      <div class="pr"><span>η</span><b>${fmt(bs.eta,4)}</b></div>
+      <div class="pr"><span>p<sub>E</sub></span><b>${fmt(bs.pE,1)} N/mm²</b></div>
+      <div class="pr"><span>φ</span><b>${fmt(bs.phi,1)} N/mm²</b></div>
+      <div class="pr"><span>p<sub>c</sub></span><b>${fmt(bs.pc,2)} N/mm²</b></div>
+      <div class="pr"><span>P<sub>y</sub></span><b>${fmt(bs.Py/1000,2)} kN</b></div>
+      <div class="pr"><span>P<sub>c</sub> = A·p<sub>c</sub></span><b>${fmt(bs.Pc_bs/1000,2)} kN</b></div>
+      <div class="pr"><span>FOS</span><b>${fmt(bs.FOS_bs,2)}</b></div>
+      <div class="pr"><span>Allowable</span><b>${fmt(bs.Pc_bs_allow/1000,2)} kN</b></div>
+      <p class="ps-note">${bs.bsClassText}</p>
+    </div>`;
+
+  const ai = d.aisc;
+  const aiscHtml = `
+    <div class="ps-code">
+      <h4>AISC 360-16</h4>
+      <div class="pr"><span>KL/r</span><b>${fmt(bs.lam,2)}</b></div>
+      <div class="pr"><span>F<sub>e</sub></span><b>${fmt(ai.Fe,1)} N/mm²</b></div>
+      <div class="pr"><span>4.71√(E/Fy)</span><b>${fmt(ai.limitKLr,1)}</b></div>
+      <div class="pr"><span>Eqn used</span><b>${ai.inelastic?'E3-2':'E3-3'}</b></div>
+      <div class="pr"><span>F<sub>cr</sub></span><b>${fmt(ai.Fcr,2)} N/mm²</b></div>
+      <div class="pr"><span>P<sub>n</sub> = F<sub>cr</sub>·A</span><b>${ai.aiscValid?fmt(ai.Pn/1000,2)+' kN':'N/A'}</b></div>
+      <div class="pr"><span>φ<sub>c</sub>P<sub>n</sub> (LRFD)</span><b>${ai.aiscValid?fmt(ai.Pn_LRFD/1000,2)+' kN':'N/A'}</b></div>
+      <div class="pr"><span>P<sub>n</sub>/Ω<sub>c</sub> (ASD)</span><b>${ai.aiscValid?fmt(ai.Pn_ASD/1000,2)+' kN':'N/A'}</b></div>
+      <div class="pr"><span>FOS</span><b>${ai.aiscValid?fmt(ai.FOS_aisc,2):'—'}</b></div>
+      <div class="pr"><span>Allowable</span><b>${ai.aiscValid?fmt(ai.Pn_allow/1000,2)+' kN':'N/A'}</b></div>
+      <p class="ps-note">${ai.aiscClassText}</p>
+    </div>`;
+
+  const ec = d.ec3;
+  const ec3Html = `
+    <div class="ps-code">
+      <h4>Eurocode EN 1993-1-1</h4>
+      <div class="pr"><span>ε</span><b>${fmt(ec.epsEc3,3)}</b></div>
+      <div class="pr"><span>λ₁ = 93.9ε</span><b>${fmt(ec.lam1,2)}</b></div>
+      <div class="pr"><span>λ̄</span><b>${fmt(ec.lamBar,4)}</b></div>
+      <div class="pr"><span>α</span><b>${fmt(ec.alpha_ec3,2)}</b></div>
+      <div class="pr"><span>Φ</span><b>${fmt(ec.Phi,4)}</b></div>
+      <div class="pr"><span>χ</span><b>${fmt(ec.chi,4)}</b></div>
+      <div class="pr"><span>γ<sub>M1</sub></span><b>1.00</b></div>
+      <div class="pr"><span>N<sub>b,Rd</sub> = χAf<sub>y</sub></span><b>${ec.ec3Valid?fmt(ec.NbRd/1000,2)+' kN':'N/A'}</b></div>
+      <div class="pr"><span>FOS</span><b>${ec.ec3Valid?fmt(ec.FOS_ec3,2):'—'}</b></div>
+      <div class="pr"><span>Allowable</span><b>${ec.ec3Valid?fmt(ec.NbRd_allow/1000,2)+' kN':'N/A'}</b></div>
+      <p class="ps-note">${ec.ec3ClassText}</p>
+    </div>`;
+
+  let sumRows='';
+  d.rows.forEach(r=>{
+    const isGovern = r.valid && r===d.governRow;
+    sumRows += `<tr class="${isGovern?'govern':''}"><td>${r.code}${r.valid?'':' (excluded)'}</td><td>${r.valid?fmt(r.nominal/1000,2):'N/A'}</td><td>${r.valid?fmt(r.fos,2):'—'}</td><td>${r.valid?fmt(r.allow/1000,2):'N/A'}</td></tr>`;
+  });
+
+  $('printSheet').innerHTML = `
+    <div class="ps-header">
+      <p class="ps-title">Axial Capacity of a Round Strut — Multi-Code Calculation Sheet</p>
+      <p class="ps-sub">BS 5950-1:2000 &nbsp;·&nbsp; AISC 360-16 &nbsp;·&nbsp; EN 1993-1-1 &nbsp;&nbsp;|&nbsp;&nbsp; Generated ${dt}</p>
+    </div>
+    <div class="ps-inputs">${inputsHtml}</div>
+    <div class="ps-cols">${bsHtml}${aiscHtml}${ec3Html}</div>
+    <div class="ps-summary">
+      <table>
+        <thead><tr><th>Code</th><th>Nominal (kN)</th><th>FOS</th><th>Allowable (kN)</th></tr></thead>
+        <tbody>${sumRows}</tbody>
+      </table>
+      <div class="ps-final"><span>GOVERNING ALLOWABLE WORKING LOAD</span><span>${fmt(d.governRow.allow/1000,2)} kN — ${d.governRow.code}</span></div>
+    </div>
+    <div class="ps-footer">Calculated per BS 5950-1:2000 / AISC 360-16 / EN 1993-1-1 — verify end-fixity, buckling curve and FOS for the actual project. &nbsp;|&nbsp; Developed by Mohamed El-Bana — linkedin.com/in/mohamedel-bana</div>
+  `;
+}
+
+['D','t','fy','L','K','E','curve','ecCurve','FOS_bs','FOS_aisc','FOS_ec3'].forEach(id => $(id).addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>
